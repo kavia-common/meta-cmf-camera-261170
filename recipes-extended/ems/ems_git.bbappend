@@ -3,11 +3,11 @@ SRC_URI += "${CMF_GIT_ROOT}/rdkc/components/opensource/ems;protocol=${CMF_GIT_PR
 
 SRC_URI_remove = "file://common.patch"
 SRC_URI_remove = "file://thelib.patch"
-SRC_URI_remove = "file://crtmpserver.patch"
+SRC_URI_remove = "file://rdkcmediaserver.patch"
 
 SRC_URI += "file://common.patch;apply=no"
 SRC_URI += "file://thelib.patch;apply=no"
-SRC_URI += "file://crtmpserver.patch;apply=no"
+SRC_URI += "file://rdkcmediaserver.patch;apply=no"
 
 # we need to patch to code for RPi camera
 do_rpi_patches() {
@@ -15,7 +15,7 @@ do_rpi_patches() {
     if [ ! -e patch_applied ]; then
         patch -p1 < ${WORKDIR}/common.patch
         patch -p1 < ${WORKDIR}/thelib.patch
-        patch -p1 < ${WORKDIR}/crtmpserver.patch
+        patch -p1 < ${WORKDIR}/rdkcmediaserver.patch
         touch patch_applied
     fi
 }
