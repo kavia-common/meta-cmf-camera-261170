@@ -10,6 +10,5 @@
 # ============================================================================
 #
 BBMASK .= "|meta-cmf/recipes-common/rtmessage/"
-BBMASK .= "|meta-cmf-video/recipes-extended/sys_mon_tools/generate-si-cache_git.bb"
 
 BBMASK .= "|meta-rdk-video/recipes-graphics/westeros/"
