@@ -11,6 +11,9 @@ SRC_URI += "file://cvr_polling.patch;apply=no"
 SRC_URI += "file://cvr_core.patch;apply=no"
 SRC_URI += "file://cvr_kvs.patch;apply=no"
 
+DEPENDS += "gstreamer1.0 gstreamer1.0-plugins-base"
+RDEPENDS_${PN} += "gstreamer1.0-plugins-base-app"
+
 # we need to patch to code for RPi camera
 do_rpi_patches() {
     cd ${S}

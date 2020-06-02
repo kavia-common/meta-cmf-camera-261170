@@ -9,6 +9,9 @@ SRC_URI += "file://common.patch;apply=no"
 SRC_URI += "file://thelib.patch;apply=no"
 SRC_URI += "file://rdkcmediaserver.patch;apply=no"
 
+DEPENDS += "gstreamer1.0 gstreamer1.0-plugins-base"
+RDEPENDS_${PN} += "gstreamer1.0-plugins-base-app"
+
 # we need to patch to code for RPi camera
 do_rpi_patches() {
     cd ${S}
