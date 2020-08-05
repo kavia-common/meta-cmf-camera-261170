@@ -9,6 +9,7 @@
 # Copyright (c) 2020 RDK Management, LLC. All rights reserved.
 # ============================================================================
 #
+BBMASK .= "|meta-rdk/recipes-common/rtmessage/"
 BBMASK .= "|meta-cmf/recipes-common/rtmessage/"
 
 BBMASK .= "|meta-rdk-video/recipes-graphics/westeros/"
