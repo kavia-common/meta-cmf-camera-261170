@@ -16,4 +16,4 @@
 #
 INHERIT += "externalsrc"
 
-EXTERNALSRC_pn-rtmessage = "${@'${RDK_ROOT_PATH}/rdkc/components/opensource/rtmessage' if (os.path.isdir('${RDK_ROOT_PATH}/rdkc/components/opensource/rtmessage')) else ''}"
+EXTERNALSRC_pn-rtmessage = "${@'${RDK_ROOT_PATH}/rdk/components/opensource/rtmessage' if (os.path.isdir('${RDK_ROOT_PATH}/rdk/components/opensource/rtmessage')) else ''}"
