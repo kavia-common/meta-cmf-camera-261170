@@ -12,4 +12,5 @@
 BBMASK .= "|meta-rdk/recipes-common/rtmessage/"
 BBMASK .= "|meta-cmf/recipes-common/rtmessage/"
 
+BBMASK .= "|meta-rdk-video/recipes-extended/aamp/"
 BBMASK .= "|meta-rdk-video/recipes-graphics/westeros/"
