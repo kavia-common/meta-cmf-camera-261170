@@ -1,0 +1,26 @@
+Source: RDK Management
+License: MIT
+Upstream-Status: Pending
+Signed-off-by: savidha_elumalai@comcast.com
+
+From: SAVIDHA E <e.savidha@ltts.com>
+Date: Wed, 20 Jun 2021
+Subject: [PATCH] common
+
+--- git_origin/src/examples/meson.build	2021-06-29 17:57:56.782274213 +0000
++++ git/src/examples/meson.build	2021-06-29 18:01:50.883162828 +0000
+@@ -111,6 +111,14 @@
+   dependencies : [pipewire_dep, mathlib],
+ )
+ 
++executable('pw-capture',
++  'pw-capture.c',
++  c_args : [ '-D_GNU_SOURCE' ],
++  install : true,
++  install_dir : join_paths(installed_tests_execdir, 'examples'),
++  dependencies : [pipewire_dep, mathlib],
++)
++
+ if sdl_dep.found()
+   executable('video-play',
+     'video-play.c',
