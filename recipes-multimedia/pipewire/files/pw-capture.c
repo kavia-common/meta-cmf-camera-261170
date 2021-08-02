@@ -33,14 +33,21 @@
 #include <spa/param/video/type-info.h>
  
 #include <pipewire/pipewire.h>
- 
+
+static void on_process(void *userdata);
+static void on_param_changed(void *userdata, uint32_t id, const struct spa_pod *param);
+int main(int argc, char *argv[]);
+void current_time(  char *sys_time);
+
 struct data {
         struct pw_main_loop *loop;
         struct pw_stream *stream;
  
         struct spa_video_info format;
 };
- 
+
+char acfilename[50] = { 0 };
+
 static void on_process(void *userdata)
 {
         struct data *data = userdata;
@@ -48,23 +55,26 @@ static void on_process(void *userdata)
         struct spa_buffer *buf;
         FILE* pFile;
 
-        pFile = fopen("/tmp/pipewire.h264", "a+"); 
+	if( '\0' != acfilename[0] )
+	{
+            pFile = fopen(acfilename, "a+"); 
 
-        if ((b = pw_stream_dequeue_buffer(data->stream)) == NULL) {
+            if ((b = pw_stream_dequeue_buffer(data->stream)) == NULL) {
                 pw_log_warn("out of buffers: %m");
                 return;
-        }
+            }
 
-        buf = b->buffer;
+            buf = b->buffer;
 
-        if (buf->datas[0].data == NULL)
+            if (buf->datas[0].data == NULL)
                 return;
  
-	fwrite(buf->datas[0].data,buf->datas[0].chunk->size,1,pFile);
+	    fwrite(buf->datas[0].data,buf->datas[0].chunk->size,1,pFile);
 	
-	fclose(pFile);
- 
-        pw_stream_queue_buffer(data->stream, b);
+	    fclose(pFile);
+            
+	    pw_stream_queue_buffer(data->stream, b);
+	}
 }
  
 static void on_param_changed(void *userdata, uint32_t id, const struct spa_pod *param)
@@ -84,22 +94,38 @@ static void on_param_changed(void *userdata, uint32_t id, const struct spa_pod *
                         &data->format.media_subtype) < 0)
                 return;
  
-        if (data->format.media_type != SPA_MEDIA_TYPE_video ||
-            data->format.media_subtype != SPA_MEDIA_SUBTYPE_raw)
+        if (data->format.media_type != SPA_MEDIA_TYPE_video )
                 return;
  
-        if (spa_format_video_raw_parse(param, &data->format.info.raw) < 0)
-                return;
- 
-        printf("got video format:\n");
-        printf("  format: %d (%s)\n", data->format.info.raw.format,
+        if( data->format.media_subtype == SPA_MEDIA_SUBTYPE_raw )	
+	{
+	    if( spa_format_video_raw_parse(param, &data->format.info.raw) >= 0 )
+	    {
+                printf("got video format:\n");
+                printf("  format: %d (%s)\n", data->format.info.raw.format,
                         spa_debug_type_find_name(spa_type_video_format,
                                 data->format.info.raw.format));
-        printf("  size: %dx%d\n", data->format.info.raw.size.width,
+                printf("  size: %dx%d\n", data->format.info.raw.size.width,
                         data->format.info.raw.size.height);
-        printf("  framerate: %d/%d\n", data->format.info.raw.framerate.num,
+                printf("  framerate: %d/%d\n", data->format.info.raw.framerate.num,
                         data->format.info.raw.framerate.denom);
+	    }
+	}
 
+        if( data->format.media_subtype == SPA_MEDIA_SUBTYPE_h264 )
+        {
+            if( spa_format_video_h264_parse(param, &data->format.info.h264) >= 0 )
+            {
+                printf("got video format: H264\n");
+/*                printf("  format: %d (%s)\n", data->format.info.h264.stream_format,
+                        spa_debug_type_find_name(spa_type_video_format,
+                                data->format.info.h264.stream_format));*/
+                printf("  size: %dx%d\n", data->format.info.h264.size.width,
+                        data->format.info.h264.size.height);
+                printf("  framerate: %d/%d\n", data->format.info.h264.framerate.num,
+                        data->format.info.h264.framerate.denom);
+            }
+        }
                /* a SPA_TYPE_OBJECT_ParamBuffers object defines the acceptable size,
          * number, stride etc of the buffers */
 
@@ -124,9 +150,16 @@ int main(int argc, char *argv[])
         const struct spa_pod *params[1];
         uint8_t buffer[1024];
         struct spa_pod_builder b = SPA_POD_BUILDER_INIT(buffer, sizeof(buffer));
+	char sys_time[25] = { 0 };
  
         pw_init(&argc, &argv);
  
+	current_time( &sys_time );
+
+	sprintf( acfilename, "/tmp/pipewire%s.h264", &sys_time );
+
+	printf("\n File Name %s\n",acfilename);
+
         data.loop = pw_main_loop_new(NULL);
  
         data.stream = pw_stream_new_simple(
@@ -189,3 +222,16 @@ int main(int argc, char *argv[])
         return 0;
 }
 
+void current_time(  char *sys_time)
+{
+    time_t time_now;
+    struct tm *timeinfo;
+
+    if ( NULL != sys_time )
+    {
+        time( &time_now );
+        timeinfo = localtime( &time_now );
+
+        strftime( sys_time, 21, "%F:%T", timeinfo );  //Setting format of time
+    }
+}
