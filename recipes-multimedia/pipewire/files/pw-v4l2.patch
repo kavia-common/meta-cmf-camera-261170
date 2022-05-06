@@ -1,0 +1,103 @@
+Source: RDK Management
+License: MIT
+Upstream-Status: Pending
+Signed-off-by: savidha_elumalai@comcast.com
+
+From: SAVIDHA E <e.savidha@ltts.com>
+Date: Wed, 21 Jun 2022
+Subject: [PATCH] common
+
+diff --git a/spa/plugins/v4l2/v4l2-utils.c b/spa/plugins/v4l2/v4l2-utils.c
+index 80fa2bd87..720060c5b 100644
+--- a/spa/plugins/v4l2/v4l2-utils.c
++++ b/spa/plugins/v4l2/v4l2-utils.c
+@@ -1493,8 +1493,7 @@ mmap_init(struct impl *this,
+ 		spa_log_debug(this->log, "data types %08x", d[0].type);
+ 
+ 		if (port->have_expbuf &&
+-		    d[0].type != SPA_ID_INVALID &&
+-		    (d[0].type & ((1u << SPA_DATA_DmaBuf)|(1u<<SPA_DATA_MemFd)))) {
++		    d[0].type != SPA_ID_INVALID && (d[0].type & (1u << SPA_DATA_DmaBuf))) {
+ 			struct v4l2_exportbuffer expbuf;
+ 
+ 			spa_zero(expbuf);
+@@ -1511,21 +1510,18 @@ mmap_init(struct impl *this,
+ 				spa_log_error(this->log, "'%s' VIDIOC_EXPBUF: %m", this->props.device);
+ 				return -errno;
+ 			}
+-			if (d[0].type & (1u<<SPA_DATA_DmaBuf))
+-				d[0].type = SPA_DATA_DmaBuf;
+-			else
+-				d[0].type = SPA_DATA_MemFd;
++			d[0].type = SPA_DATA_DmaBuf;
+ 			d[0].flags = SPA_DATA_FLAG_READABLE;
+ 			d[0].fd = expbuf.fd;
+ 			d[0].data = NULL;
+ 			SPA_FLAG_SET(b->flags, BUFFER_FLAG_ALLOCATED);
+ 			spa_log_debug(this->log, "EXPBUF fd:%d", expbuf.fd);
+ 			use_expbuf = true;
+-		} else if (d[0].type & (1u << SPA_DATA_MemPtr)) {
++		} else {
+ fallback:
+-			d[0].type = SPA_DATA_MemPtr;
++			d[0].type = SPA_DATA_MemFd;
+ 			d[0].flags = SPA_DATA_FLAG_READABLE;
+-			d[0].fd = -1;
++			d[0].fd = dev->fd;
+ 			d[0].mapoffset = b->v4l2_buffer.m.offset;
+ 			d[0].data = mmap(NULL,
+ 					b->v4l2_buffer.length,
+@@ -1540,9 +1536,6 @@ fallback:
+ 			SPA_FLAG_SET(b->flags, BUFFER_FLAG_MAPPED);
+ 			spa_log_debug(this->log, "mmap offset:%u data:%p", d[0].mapoffset, b->ptr);
+ 			use_expbuf = false;
+-		} else {
+-			spa_log_error(this->log, "unsupported data type:%08x", d[0].type);
+-			return -ENOTSUP;
+ 		}
+ 		spa_v4l2_buffer_recycle(this, i);
+ 	}
+diff --git a/src/modules/module-protocol-native.c b/src/modules/module-protocol-native.c
+index 556ee14c0..eca289f4d 100644
+--- a/src/modules/module-protocol-native.c
++++ b/src/modules/module-protocol-native.c
+@@ -658,8 +658,17 @@ get_runtime_dir(void)
+ 	runtime_dir = getenv("PIPEWIRE_RUNTIME_DIR");
+ 	if (runtime_dir == NULL)
+ 		runtime_dir = getenv("XDG_RUNTIME_DIR");
++	if (runtime_dir == NULL)
++		runtime_dir = getenv("HOME");
+ 	if (runtime_dir == NULL)
+ 		runtime_dir = getenv("USERPROFILE");
++	if (runtime_dir == NULL) {
++		struct passwd pwd, *result = NULL;
++		char buffer[4096];
++		if (getpwuid_r(getuid(), &pwd, buffer, sizeof(buffer), &result) == 0)
++			runtime_dir = result ? result->pw_dir : NULL;
++	}
++
+ 	return runtime_dir;
+ }
+ 
+diff --git a/src/modules/module-protocol-native/local-socket.c b/src/modules/module-protocol-native/local-socket.c
+index a21636c12..4287efcf4 100644
+--- a/src/modules/module-protocol-native/local-socket.c
++++ b/src/modules/module-protocol-native/local-socket.c
+@@ -68,8 +68,17 @@ get_runtime_dir(void)
+ 	runtime_dir = getenv("PIPEWIRE_RUNTIME_DIR");
+ 	if (runtime_dir == NULL)
+ 		runtime_dir = getenv("XDG_RUNTIME_DIR");
++	if (runtime_dir == NULL)
++		runtime_dir = getenv("HOME");
+ 	if (runtime_dir == NULL)
+ 		runtime_dir = getenv("USERPROFILE");
++	if (runtime_dir == NULL) {
++		struct passwd pwd, *result = NULL;
++		char buffer[4096];
++		if (getpwuid_r(getuid(), &pwd, buffer, sizeof(buffer), &result) == 0)
++			runtime_dir = result ? result->pw_dir : NULL;
++	}
++
+ 	return runtime_dir;
+ }
+ 

@@ -1,12 +1,22 @@
 
 FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
 
-SRC_URI += "file://pw-capture.c \
-     file://pw-meson.patch;apply=no \
+LIC_FILES_CHKSUM_remove = " \
+    file://LICENSE;md5=e2c0b7d86d04e716a3c4c9ab34260e69 \
+    file://COPYING;md5=97be96ca4fab23e9657ffa590b931c1a \
+"
+LIC_FILES_CHKSUM_append = " \
+    file://LICENSE;md5=2158739e172e58dc9ab1bdd2d6ec9c72 \
+    file://COPYING;md5=97be96ca4fab23e9657ffa590b931c1a \
 "
 
-SRCREV = "68f6c75caed047af32320ab4de0c06457457be54"
-PV = "0.3.23"
+SRC_URI += "file://pw-capture.c \
+     	    file://pw-meson.patch \
+	    file://pw-v4l2.patch \
+"
+
+SRCREV = "31bf63105749893e5e2c6ae7784e7f27aa0345ad"
+PV = "0.3.52"
 
 S = "${WORKDIR}/git"
 
@@ -17,16 +27,6 @@ cp ${WORKDIR}/pw-capture.c ${S}/src/examples/
 LDFLAGS_append_camera = " -latomic"
 
 RDEPENDS_lib${PN} += "gstreamer1.0-${PN}"
-
-do_pipewire_patches() {
-    cd ${S}
-    if [ ! -e patch_applied ]; then
-        patch -p1 < ${WORKDIR}/pw-meson.patch
-        touch patch_applied
-    fi
-}
-
-addtask pipewire_patches after do_unpack before do_compile
 
 FILES_${PN} += "\
     		${sysconfdir}/pipewire/* \
