@@ -1,8 +1,10 @@
 
 S = "${WORKDIR}/git"
 
-DEPENDS += "gstreamer1.0 gstreamer1.0-plugins-base"
+DEPENDS += "gstreamer1.0 gstreamer1.0-plugins-base telemetry"
 RDEPENDS_${PN} += "gstreamer1.0-plugins-base-app"
+
+LDFLAGS += "-ltelemetry_msgsender"
 
 DEPENDS_append = "${@oe.utils.conditional("ENABLE_PIPEWIRE", "1", " pwstream", "", d)}"
 
