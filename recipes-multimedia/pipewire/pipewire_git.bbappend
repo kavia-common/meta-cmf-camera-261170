@@ -11,12 +11,16 @@ LIC_FILES_CHKSUM_append = " \
 "
 
 SRC_URI += "file://pw-capture.c \
-     	    file://pw-meson.patch \
-	    file://pw-v4l2.patch \
+	    file://pw.patch \
 "
+DEPENDS = "libsdl2 libopus libdrm dbus libsndfile1"
 
-SRCREV = "31bf63105749893e5e2c6ae7784e7f27aa0345ad"
-PV = "0.3.52"
+PACKAGECONFIG ??= "libcamera"
+
+PACKAGECONFIG[libcamera] = "-Dlibcamera=true,-Dlibcamera=false,libcamera"
+
+SRCREV = "b0853ad34a2b08d873391a93973c4275a7c31f88"
+PV = "0.3.63"
 
 S = "${WORKDIR}/git"
 
