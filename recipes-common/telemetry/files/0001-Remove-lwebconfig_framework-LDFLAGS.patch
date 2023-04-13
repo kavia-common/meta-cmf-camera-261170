@@ -1,0 +1,39 @@
+From 50a709c7c5b01d02ddf0b2ea15ca403d5c04b0fa Mon Sep 17 00:00:00 2001
+From: Simon Chung <simon.chung@rdkcentral.com>
+Date: Thu, 13 Apr 2023 13:04:26 +0100
+Subject: [PATCH] Remove -lwebconfig_framework LDFLAGS
+
+Change-Id: I062913e1111393d88f793d55ef44c46072bbc1e0
+---
+ source/Makefile.am          | 2 +-
+ source/bulkdata/Makefile.am | 1 -
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/source/Makefile.am b/source/Makefile.am
+index d1d8990..8ce8b31 100644
+--- a/source/Makefile.am
++++ b/source/Makefile.am
+@@ -51,7 +51,7 @@ telemetry2_0_CPPFLAGS = -fPIC -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/dbus-1.0
+                                 -I${top_srcdir}/source/utils \
+                                 -I${top_srcdir}/source/xconf-client \
+                                 -I${top_srcdir}/source/interChipHelper
+-telemetry2_0_LDFLAGS = -lrdkloggers -lcjson -lwebconfig_framework
++telemetry2_0_LDFLAGS = -lrdkloggers -lcjson
+ if ENABLE_CCSP_SUPPORT
+ telemetry2_0_LDFLAGS+=-lccsp_common 
+ telemetry2_0_SOURCES += t2ssp/ssp_main.c t2ssp/ssp_action.c t2ssp/ssp_messagebus_interface.c t2ssp/dm_pack_datamodel.c
+diff --git a/source/bulkdata/Makefile.am b/source/bulkdata/Makefile.am
+index fdd13ae..71f699d 100644
+--- a/source/bulkdata/Makefile.am
++++ b/source/bulkdata/Makefile.am
+@@ -39,7 +39,6 @@ libbulkdata_la_CPPFLAGS = -fPIC -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/dbus-1.
+                                 -I${top_srcdir}/source/interChipHelper \
+                                 -I${top_srcdir}/source/xconf-client
+ 
+-libbulkdata_la_LDFLAGS += -lwebconfig_framework
+ if ENABLE_CCSP_SUPPORT
+ libbulkdata_la_CPPFLAGS += -I${top_srcdir}/source/t2ssp \
+                                 -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/ccsp
+-- 
+2.37.2
+
