@@ -1,7 +1,7 @@
 
-RPIFW_DATE_camera = "20220830"
-SRCREV_camera = "48cd70fe84432c5d050637b61e4b7b9c831c98bf"
+RPIFW_DATE_camera = "20221104"
+SRCREV_camera = "f3db2058e9d1f0cefb4c1aff5dbd9fd2d2749233"
 
 
-SRC_URI[sha256sum] = "19df9f4d4a08628d0a5627f26a8b15cc78964a1fedfda98219a1d9b3214b4118"
+SRC_URI[sha256sum] = "df837ee8abcfee3dbe983c497bca471770e65fe31169407e11280efb950c99b7"
 
