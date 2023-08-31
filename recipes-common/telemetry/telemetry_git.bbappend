@@ -3,6 +3,8 @@ FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
 DEPENDS_remove = "webconfig-framework"
 CFLAGS_remove = "-DFEATURE_SUPPORT_WEBCONFIG"
 
+CFLAGS += " -Wno-implicit-function-declaration "
+
 SRC_URI += "file://0001-Remove-lwebconfig_framework-LDFLAGS.patch;apply=no"
 
 # we need to patch to code for telemetry
